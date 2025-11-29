@@ -13,8 +13,10 @@
 
 #define ALRT_PIN        GPIO_NUM_15
 
+// I2C Bus Handle.
 i2c_master_bus_handle_t i2c_bus_handle = NULL;
 
+// ADS Configuration Struct
 ads1xxx_i2c_handle_t ads_handle = {0};
 
 uint8_t logic_level_flag = 0; // default = 0, high = 1, low = 2.
@@ -48,7 +50,8 @@ void ads_oneshot_task(void * parameter) {
         value[1] = ADS_Read_Oneshot_Normal_Single_Ended(&ads_handle, CHANNEL_1_SINGLE);
         value[2] = ADS_Read_Oneshot_Normal_Single_Ended(&ads_handle, CHANNEL_2_SINGLE);
         value[3] = ADS_Read_Oneshot_Normal_Single_Ended(&ads_handle, CHANNEL_3_SINGLE);
-        printf("channel 0: %d, channel 1: %d, channel 2: %d, channel 3: %d\n", value[0], value[1], value[2], value[3]);
+        printf("channel 0: %d, channel 1: %d, channel 2: %d, channel 3: %d\n", 
+                value[0], value[1], value[2], value[3]);
 
         vTaskDelay(pdMS_TO_TICKS(300));
     }
@@ -69,7 +72,12 @@ void app_main(void) {
     i2c_master_init(&i2c_bus_handle);
 
     /**************************************************ADS Module Init**************************************************/
-    ADS1xx5_Basic_Init(&i2c_bus_handle, &ads_handle, ADS1115_MODULE, ADS_ADDR_GND, GAIN_DEFAULT, ADS111X_DR_128SPS);
+    ADS1xx5_Basic_Init(&i2c_bus_handle, 
+                        &ads_handle, 
+                        ADS1115_MODULE, 
+                        ADS_ADDR_GND, 
+                        GAIN_DEFAULT, 
+                        ADS111X_DR_128SPS);
 
     // // Set continuous mode, user can comment out these below lines when use Oneshot mode.
     // ADS_Set_Mode_ADC_Continuous(&ads_handle, CHANNEL_0_SINGLE);
